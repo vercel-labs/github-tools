@@ -31,4 +31,6 @@ export default eveChannel({
     },
     localDev(),
   ],
+  // Approvers answer sessions other users started. This admits every caller to every session, which only an eval can afford.
+  sessionAccess: () => true,
 })
