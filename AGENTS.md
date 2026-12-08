@@ -153,7 +153,7 @@ PR titles and commits follow [Conventional Commits](https://conventionalcommits.
 
 - **Subject must not start with an uppercase letter.** `feat: add stream server` ✓ — `feat: Add stream server` ✗.
 - **Current scopes**: `chat`, `deps`, `docs`, `eve`, `sdk`. Individual tools/presets don't get their own scope — they use `sdk`.
-- **When you add a new scope**, register it in **both** the workflow and the template, alphabetically sorted. The check reads the scope list from the PR's base branch (`pull_request_target`), so a brand-new scope can't validate the PR that introduces it — register it in a preceding PR, or omit the scope on the introducing PR.
+- **When you add a new scope**, register it in **both** the workflow and the template, alphabetically sorted. The check runs on `pull_request` and reads the scope list from the PR's own workflow file, so a new scope can be registered in the PR that first uses it. GitHub blocks `pull_request_target` by default on public repositories, so don't move the check back to it.
 
 ### Keep the published skill in sync
 

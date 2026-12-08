@@ -1,7 +1,7 @@
 name: Label PR
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
     branches:
@@ -10,6 +10,8 @@ on:
 jobs:
   add-pr-labels:
     name: Add PR labels
+    # A fork's pull_request token is read-only, so it can't add labels.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     # One GitHub API call, no checkout and no build: a 1 vCPU runner is plenty.
     runs-on: ubuntu-slim
     timeout-minutes: 5
