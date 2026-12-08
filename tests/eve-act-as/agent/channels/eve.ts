@@ -31,4 +31,6 @@ export default eveChannel({
     },
     localDev(),
   ],
+  // Approvers answer sessions other users started, which eve admits only to the session's members.
+  sessionAccess: () => true,
 })
