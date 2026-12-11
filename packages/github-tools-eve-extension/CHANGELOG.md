@@ -1,5 +1,13 @@
 # @github-tools/eve-extension
 
+## 0.15.1
+
+### Patch Changes
+
+- [#281](https://github.com/vercel-labs/github-tools/pull/281) [`7debea5`](https://github.com/vercel-labs/github-tools/commit/7debea52bc832cb508f6277da40a9370c67883f8) Thanks [@HugoRCD](https://github.com/HugoRCD)! - `guardrails.branches` now covers changing a pull request's base branch. `updatePullRequest` with a `base` that doesn't match fails with `github_tools.GUARDRAIL_BLOCKED` before any request reaches GitHub. Before, an agent limited to `agent/*` could enable auto-merge on a pull request into an `agent/*` branch, then retarget it to `main`, where GitHub kept auto-merge enabled and merged it without the merge check.
+- Updated dependencies [[`7debea5`](https://github.com/vercel-labs/github-tools/commit/7debea52bc832cb508f6277da40a9370c67883f8)]:
+  - @github-tools/sdk@1.24.1
+
 ## 0.15.0
 
 ### Minor Changes
