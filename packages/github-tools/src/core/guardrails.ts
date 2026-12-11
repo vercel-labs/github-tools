@@ -18,8 +18,8 @@ export type GithubGuardrails = {
   /**
    * Branches the tools may write to, as names or patterns where `*` matches any characters,
    * such as `agent/*`. Covers creating, deleting and committing to a branch, merging or enabling
-   * auto-merge into a pull request's base branch, and updating a pull request's head branch.
-   * A commit that doesn't name its branch fails.
+   * auto-merge into a pull request's base branch, changing a pull request's base branch, and
+   * updating a pull request's head branch. A commit that doesn't name its branch fails.
    */
   branches?: string[]
   /**
@@ -77,8 +77,8 @@ function subIssueRepository(call: GithubTokenCall): string | undefined {
 
 /**
  * Why `guardrails` block a call, or `undefined` when they allow it. Checks the input for credentials
- * (even without `guardrails`), the target repository and the branch a write names; a merge's base
- * branch and an update's head branch are checked when the call runs.
+ * (even without `guardrails`), the target repository, the branch a write names and a new pull request
+ * base; a merge's base branch and an update's head branch are checked when the call runs.
  */
 export function guardrailViolation(call: GithubTokenCall, guardrails: GithubGuardrails | undefined): string | undefined {
   const { repositories, branches, secrets = 'block' } = guardrails ?? {}
@@ -97,6 +97,11 @@ export function guardrailViolation(call: GithubTokenCall, guardrails: GithubGuar
     const branch = (call.input as Record<string, unknown>)[BRANCH_INPUTS[call.toolName as keyof typeof BRANCH_INPUTS]]
     if (typeof branch !== 'string') return `Name a branch matching ${list(branches)}; without one, the commit goes to the default branch.`
     if (!patternsMatch(branches, branch)) return `Writes are limited to branches matching ${list(branches)}, and \`${branch}\` doesn't match.`
+  }
+  // Retargeting keeps an enabled auto-merge, which then merges into the new base without the merge check.
+  const { base } = call.input as Record<string, unknown>
+  if (branches && call.toolName === 'updatePullRequest' && typeof base === 'string' && !patternsMatch(branches, base)) {
+    return `Pull requests can only be retargeted to base branches matching ${list(branches)}, and \`${base}\` doesn't match.`
   }
   return undefined
 }
