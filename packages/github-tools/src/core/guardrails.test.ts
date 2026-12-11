@@ -53,6 +53,13 @@ describe('guardrailViolation', () => {
     expect(guardrailViolation(call('createOrUpdateFile', { owner: 'vercel', repo: 'ai', path: 'a.md' }), guardrails)).toBe('Name a branch matching `agent/*`; without one, the commit goes to the default branch.')
   })
 
+  it('limits a pull request\'s new base branch to the allowed patterns', () => {
+    expect(guardrailViolation(call('updatePullRequest', { owner: 'vercel', repo: 'ai', pullNumber: 12, base: 'agent/base' }), guardrails)).toBeUndefined()
+    expect(guardrailViolation(call('updatePullRequest', { owner: 'vercel', repo: 'ai', pullNumber: 12, title: 'Fix' }), guardrails)).toBeUndefined()
+    expect(guardrailViolation(call('updatePullRequest', { owner: 'vercel', repo: 'ai', pullNumber: 12, base: 'main' }), guardrails)).toBe('Pull requests can only be retargeted to base branches matching `agent/*`, and `main` doesn\'t match.')
+    expect(guardrailViolation(call('updatePullRequest', { owner: 'vercel', repo: 'ai', pullNumber: 12, base: 'main' }), { repositories: ['vercel/ai'] })).toBeUndefined()
+  })
+
   it('checks the base branch of a merge', () => {
     expect(mergeGuardrailViolation(['agent/*'], 12, 'agent/base')).toBeUndefined()
     expect(mergeGuardrailViolation(['agent/*'], 12, 'main')).toBe('Merges are limited to base branches matching `agent/*`, and pull request #12 targets `main`.')
@@ -85,6 +92,13 @@ describe('createGithubTools({ guardrails })', () => {
     await expect(execute(tools.mergePullRequest, { owner: 'vercel', repo: 'ai', pullNumber: 12, mergeMethod: 'squash' })).rejects.toThrow('pull request #12 targets `main`')
     expect(requests).toEqual(['GET /repos/vercel/ai/pulls/12'])
   })
+
+  it('refuses to retarget a pull request to a base branch outside `branches`', async () => {
+    const requests = stubGithub()
+    const tools = createGithubTools({ token: 'test', requireApproval: false, guardrails })
+    await expect(execute(tools.updatePullRequest, { owner: 'vercel', repo: 'ai', pullNumber: 12, base: 'main' })).rejects.toThrow('Blocked by guardrails: Pull requests can only be retargeted to base branches matching `agent/*`')
+    expect(requests).toEqual([])
+  })
 })
 
 describe('createGithubAgent({ guardrails })', () => {
@@ -110,6 +124,8 @@ describe('eve runtime guardrails', () => {
   it('throws GUARDRAIL_BLOCKED for a blocked call without calling GitHub', async () => {
     const requests = stubGithub()
     await expect(executeGithubEveTool('createBranch', { owner: 'vercel', repo: 'ai', branch: 'main' }, { token: 'test', guardrails }))
+      .rejects.toThrow('github_tools.GUARDRAIL_BLOCKED')
+    await expect(executeGithubEveTool('updatePullRequest', { owner: 'vercel', repo: 'ai', pullNumber: 12, base: 'main' }, { token: 'test', guardrails }))
       .rejects.toThrow('github_tools.GUARDRAIL_BLOCKED')
     expect(requests).toEqual([])
   })
