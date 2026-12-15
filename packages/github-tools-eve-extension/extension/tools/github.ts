@@ -26,6 +26,7 @@ import {
   type GithubToolName,
   type GithubWriteToolName,
 } from '@github-tools/sdk/eve-runtime'
+import type { DynamicTurn } from 'eve'
 import type { ApprovalContext, ApprovalResponseContext, ApprovalResponseDecision, ApprovalResponsePolicy, ApprovalStatus } from 'eve/tools/approval'
 import { defineDynamic, defineTool, type ToolContext, type ToolDefinition } from 'eve/tools'
 import { z } from 'zod'
@@ -115,6 +116,14 @@ function approvalValue(
   if (requireApproval === 'auto') return autoApprovalTools.has(writeTool) ? 'auto' : true
   if (typeof requireApproval === 'object') return requireApproval[writeTool] ?? true
   return requireApproval ?? true
+}
+
+// eve can run the definition at the start of a turn before the turn's input reaches
+// `ctx.messages()`, and the per-turn memo would then keep the previous request's routing.
+function routingMessages(messages: readonly ModelMessage[], turn: DynamicTurn | null): readonly ModelMessage[] {
+  const input = turn?.input.flatMap(part => part.kind === 'text' ? [part.text] : []).join('\n')
+  if (!input || latestUserText(messages) === input) return messages
+  return [...messages, { role: 'user', content: input }]
 }
 
 // A parked call replayed in a new process must find its tool even if routing picks other presets.
@@ -393,12 +402,13 @@ export default defineDynamic(async (ctx) => {
   // A failed memo keeps no result, so the next model call retries routing instead of staying on the fallback.
   // Memos are per session, so `scope: 'session'` keeps the first turn's routing for the whole session.
   const routingKey = evaluation?.scope === 'turn' ? ctx.turn?.id ?? null : null
+  const routing = routingMessages(messages, ctx.turn)
   const routed = preset !== 'auto'
     ? undefined
     : evaluation?.selection !== 'presets'
-      ? { include: await ctx.memo(['tools', routingKey], ({ abortSignal }) => evaluateTools(messages, evaluation, abortSignal))
+      ? { include: await ctx.memo(['tools', routingKey], ({ abortSignal }) => evaluateTools(routing, evaluation, abortSignal))
           .catch((error: unknown) => fallbackTools(error, evaluation)) }
-      : { preset: await ctx.memo(['presets', routingKey], ({ abortSignal }) => evaluatePresets(messages, evaluation, abortSignal))
+      : { preset: await ctx.memo(['presets', routingKey], ({ abortSignal }) => evaluatePresets(routing, evaluation, abortSignal))
           .catch((error: unknown) => fallbackPresets(error, evaluation)) }
   const listed = routed && new Set(listEveToolDescriptors({
     ...sessionOptions,
