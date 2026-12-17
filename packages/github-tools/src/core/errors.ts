@@ -106,6 +106,34 @@ export const githubToolsErrors = defineErrorCatalog('github_tools', {
     fix: 'Check the evaluation model is available to the project on AI Gateway and has credits, or set `evaluation.model` to one that is. The agent keeps running on the fallback until then.',
     link: 'https://github-tools.com/approval#let-a-model-decide',
   },
+  PULL_REQUEST_ARTIFACTS_UNAVAILABLE: {
+    status: 404,
+    message: ({ detail }: { detail: string }) => `GitHub refused the pull request artifact request: ${detail}`,
+    why: 'Pull request artifacts are a GitHub.com public preview. GitHub answers 403 or 404 when the repository or token has no preview access, the token lacks the Pull requests permission (write, to publish or delete), or the pull request or artifact number does not exist, and 503 when preview storage is unavailable.',
+    fix: 'Check owner, repo, pullNumber and artifactNumber. If they are right, artifacts are unavailable to this token: carry on without them, report the artifact failure separately from the rest of the work, and do not retry or change preview settings.',
+    link: 'https://docs.github.com/en/rest/pulls/artifacts',
+  },
+  PULL_REQUEST_ARTIFACT_STALE: {
+    status: 409,
+    message: ({ reason }: { reason: string }) => `Pull request artifact not published: ${reason}`,
+    why: 'An artifact records which commit its evidence describes. Publishing after the pull request closed or its head or base moved would label evidence about one commit as evidence about another.',
+    fix: 'Do not relabel the evidence. Rerun the checks on the pull request\'s current head, then publish again with that commitSha, or report the evidence without an artifact.',
+    link: 'https://docs.github.com/en/pull-requests/reference/pull-request-artifacts#commit-association',
+  },
+  PULL_REQUEST_ARTIFACT_UNVERIFIED: {
+    status: 502,
+    message: ({ detail }: { detail: string }) => `GitHub saved the pull request artifact, but ${detail}`,
+    why: 'After a publish, the SDK checks that GitHub returned an artifact number and saved the version against the commit it sent. GitHub answered with something else, so the link or commit association cannot be trusted.',
+    fix: 'Do not link the artifact. Check it with listPullRequestArtifacts, and delete it with deletePullRequestArtifact if it describes the wrong commit.',
+    link: 'https://docs.github.com/en/rest/pulls/artifacts',
+  },
+  PULL_REQUEST_ARTIFACT_TOO_LARGE: {
+    status: 413,
+    message: ({ bytes, maxBytes }: { bytes: number, maxBytes: number }) => `Pull request artifact body is ${bytes} bytes; the limit is ${maxBytes}.`,
+    why: 'GitHub\'s preview artifact storage starts failing with 503 a little above 4 MB, so larger bodies are refused before any request is made.',
+    fix: 'Shorten the report: link to logs or CI output instead of inlining them, and downscale or remove embedded images.',
+    link: 'https://docs.github.com/en/rest/pulls/artifacts',
+  },
   UNAUTHORIZED: {
     status: 401,
     message: ({ detail }: { detail: string }) => `GitHub rejected the credentials (401): ${detail}`,
@@ -149,7 +177,8 @@ declare module 'evlog' {
   }
 }
 
-function errorStatus(error: unknown): number | undefined {
+/** The HTTP status on an Octokit or catalog error, if any. */
+export function errorStatus(error: unknown): number | undefined {
   if (error == null || typeof error !== 'object' || !('status' in error)) return undefined
   const status = (error as { status?: unknown }).status
   return typeof status === 'number' ? status : undefined

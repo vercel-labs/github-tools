@@ -233,6 +233,34 @@ export const listPullRequestReviews = factory('listPullRequestReviews')
  */
 export const createPullRequestReview = factory('createPullRequestReview')
 /**
+ * List the artifacts attached to a pull request, without their bodies.
+ *
+ * @deprecated Cherry-picking eve tool factories directly is deprecated — mount `@github-tools/eve-extension`
+ * instead. See https://github-tools.com/integrations/eve.
+ */
+export const listPullRequestArtifacts = factory('listPullRequestArtifacts')
+/**
+ * Read one pull request artifact by number, with its body capped at maxChars and a page of its versions.
+ *
+ * @deprecated Cherry-picking eve tool factories directly is deprecated — mount `@github-tools/eve-extension`
+ * instead. See https://github-tools.com/integrations/eve.
+ */
+export const getPullRequestArtifact = factory('getPullRequestArtifact')
+/**
+ * Create or update a Markdown or HTML artifact on an open pull request, tied to the head commit it describes. Requires approval by default.
+ *
+ * @deprecated Cherry-picking eve tool factories directly is deprecated — mount `@github-tools/eve-extension`
+ * instead. See https://github-tools.com/integrations/eve.
+ */
+export const publishPullRequestArtifact = factory('publishPullRequestArtifact')
+/**
+ * Delete an artifact and all its versions from a pull request. Requires approval by default.
+ *
+ * @deprecated Cherry-picking eve tool factories directly is deprecated — mount `@github-tools/eve-extension`
+ * instead. See https://github-tools.com/integrations/eve.
+ */
+export const deletePullRequestArtifact = factory('deletePullRequestArtifact')
+/**
  * Fetch pull request details plus files, reviews, and optional CI checks in one call.
  *
  * @deprecated Cherry-picking eve tool factories directly is deprecated — mount `@github-tools/eve-extension`

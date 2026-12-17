@@ -5,6 +5,7 @@ import * as discussions from './discussions'
 import * as gists from './gists'
 import * as issues from './issues'
 import * as notifications from './notifications'
+import * as pullRequestArtifacts from './pull-request-artifacts'
 import * as pullRequests from './pull-requests'
 import * as reactions from './reactions'
 import * as releases from './releases'
@@ -54,6 +55,10 @@ export const GITHUB_TOOL_CORES = {
   get replyToReviewComment() { return pullRequests.replyToReviewCommentCore },
   get resolveReviewThread() { return pullRequests.resolveReviewThreadCore },
   get requestReviewers() { return pullRequests.requestReviewersCore },
+  get listPullRequestArtifacts() { return pullRequestArtifacts.listPullRequestArtifactsCore },
+  get getPullRequestArtifact() { return pullRequestArtifacts.getPullRequestArtifactCore },
+  get publishPullRequestArtifact() { return pullRequestArtifacts.publishPullRequestArtifactCore },
+  get deletePullRequestArtifact() { return pullRequestArtifacts.deletePullRequestArtifactCore },
   get getPullRequestContext() { return bundles.getPullRequestContextCore },
   get getIssueContext() { return bundles.getIssueContextCore },
   get listIssues() { return issues.listIssuesCore },

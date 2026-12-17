@@ -90,6 +90,18 @@ export const resolveReviewThread = toolFactory('resolveReviewThread')
 /** Create the TanStack `requestReviewers` server tool. */
 export const requestReviewers = toolFactory('requestReviewers')
 
+/** Create the TanStack `listPullRequestArtifacts` server tool. */
+export const listPullRequestArtifacts = toolFactory('listPullRequestArtifacts')
+
+/** Create the TanStack `getPullRequestArtifact` server tool. */
+export const getPullRequestArtifact = toolFactory('getPullRequestArtifact')
+
+/** Create the TanStack `publishPullRequestArtifact` server tool. */
+export const publishPullRequestArtifact = toolFactory('publishPullRequestArtifact')
+
+/** Create the TanStack `deletePullRequestArtifact` server tool. */
+export const deletePullRequestArtifact = toolFactory('deletePullRequestArtifact')
+
 /** Create the TanStack `getPullRequestContext` server tool. */
 export const getPullRequestContext = toolFactory('getPullRequestContext')
 

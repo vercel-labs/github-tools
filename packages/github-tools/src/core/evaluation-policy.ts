@@ -10,14 +10,14 @@ export const DEFAULT_EVALUATION_MODEL = 'typesafe-ai/jev-1.14.0'
 
 /**
  * Write tools `requireApproval: 'auto'` evaluates: labels, assignees, reactions, comments,
- * review-thread replies, reviewer requests, and notification reads.
+ * review-thread replies, reviewer requests, publishing pull request artifacts, and notification reads.
  * Every other write tool keeps requiring approval.
  */
 export const AUTO_APPROVAL_TOOLS = [
   'addLabels', 'removeLabel', 'addAssignees', 'removeAssignees',
   'addIssueReaction', 'addCommentReaction',
   'addIssueComment', 'addPullRequestComment', 'addDiscussionComment', 'createGistComment',
-  'replyToReviewComment', 'resolveReviewThread', 'requestReviewers',
+  'replyToReviewComment', 'resolveReviewThread', 'requestReviewers', 'publishPullRequestArtifact',
   'markNotificationRead',
 ] as const satisfies readonly GithubWriteToolName[]
 

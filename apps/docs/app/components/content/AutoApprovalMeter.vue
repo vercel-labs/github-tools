@@ -45,7 +45,7 @@ function runs(c: Call) {
 
 // Same wording as autoApprovalDecision() in packages/github-tools/src/core/evaluation.ts.
 function reason(c: Call) {
-  if (!c.score) return `${c.tool} is not one of the 14 tools 'auto' scores, so it always asks.`
+  if (!c.score) return `${c.tool} is not one of the 15 tools 'auto' scores, so it always asks.`
   return `${RISK_LABELS[Math.round(c.score.risk)]} (risk ${c.score.risk} of 2), ${Math.round(c.score.intent * 100)}% likely you asked for it.`
 }
 
