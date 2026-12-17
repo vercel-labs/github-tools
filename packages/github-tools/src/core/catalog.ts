@@ -6,6 +6,7 @@ import * as discussions from './discussions'
 import * as gists from './gists'
 import * as issues from './issues'
 import * as notifications from './notifications'
+import * as pullRequestArtifacts from './pull-request-artifacts'
 import * as pullRequests from './pull-requests'
 import * as reactions from './reactions'
 import * as releases from './releases'
@@ -269,6 +270,32 @@ export const GITHUB_TOOL_CATALOG = {
   requestReviewers: {
     description: pullRequests.requestReviewersDescription,
     inputSchema: pullRequests.requestReviewersInputSchema,
+    write: true,
+    connectScopes: PR_WRITE,
+  },
+  /** List the artifacts attached to a pull request, without their bodies. */
+  listPullRequestArtifacts: {
+    description: pullRequestArtifacts.listPullRequestArtifactsDescription,
+    inputSchema: pullRequestArtifacts.listPullRequestArtifactsInputSchema,
+    connectScopes: PR_READ,
+  },
+  /** Read one pull request artifact by number, with its body capped at maxChars and a page of its versions. */
+  getPullRequestArtifact: {
+    description: pullRequestArtifacts.getPullRequestArtifactDescription,
+    inputSchema: pullRequestArtifacts.getPullRequestArtifactInputSchema,
+    connectScopes: PR_READ,
+  },
+  /** Create or update a Markdown or HTML artifact on an open pull request, tied to the head commit it describes. Requires approval by default. */
+  publishPullRequestArtifact: {
+    description: pullRequestArtifacts.publishPullRequestArtifactDescription,
+    inputSchema: pullRequestArtifacts.publishPullRequestArtifactInputSchema,
+    write: true,
+    connectScopes: PR_WRITE,
+  },
+  /** Delete an artifact and all its versions from a pull request. Requires approval by default. */
+  deletePullRequestArtifact: {
+    description: pullRequestArtifacts.deletePullRequestArtifactDescription,
+    inputSchema: pullRequestArtifacts.deletePullRequestArtifactInputSchema,
     write: true,
     connectScopes: PR_WRITE,
   },

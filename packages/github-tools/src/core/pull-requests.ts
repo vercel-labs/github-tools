@@ -61,6 +61,7 @@ export async function getPullRequestCore({ token, owner, repo, pullNumber, detai
     branch: data.head.ref,
     headSha: data.head.sha,
     base: data.base.ref,
+    baseSha: data.base.sha,
     draft: data.draft,
     merged: data.merged,
     mergeable: data.mergeable,

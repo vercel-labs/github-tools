@@ -12,6 +12,7 @@ import { listWorkflows, listWorkflowRuns, getWorkflowRun, listWorkflowJobs, getW
 import { listCheckRuns, getCombinedStatus, createCommitStatus } from './tools/checks'
 import { listCodeScanningAlerts, listDependabotAlerts, listSecretScanningAlerts } from './tools/security'
 import { listReleases, getLatestRelease, getRelease, createRelease, updateRelease, deleteRelease } from './tools/releases'
+import { listPullRequestArtifacts, getPullRequestArtifact, publishPullRequestArtifact, deletePullRequestArtifact } from './tools/pull-request-artifacts'
 import { getPullRequestContext, getIssueContext, getReleaseContext, getCiFailureContext } from './tools/bundles'
 import { resolveAiSdkApproval, resolveAiSdkToolApproval } from './core/approval'
 import { bindToolsContext } from './core/context'
@@ -184,6 +185,10 @@ export function createGithubTools({
     replyToReviewComment: replyToReviewComment(resolveToken, approval('replyToReviewComment')),
     resolveReviewThread: resolveReviewThread(resolveToken, approval('resolveReviewThread')),
     requestReviewers: requestReviewers(resolveToken, approval('requestReviewers')),
+    listPullRequestArtifacts: listPullRequestArtifacts(resolveToken),
+    getPullRequestArtifact: getPullRequestArtifact(resolveToken),
+    publishPullRequestArtifact: publishPullRequestArtifact(resolveToken, approval('publishPullRequestArtifact')),
+    deletePullRequestArtifact: deletePullRequestArtifact(resolveToken, approval('deletePullRequestArtifact')),
     getPullRequestContext: getPullRequestContext(resolveToken),
     getIssueContext: getIssueContext(resolveToken),
     listIssueComments: listIssueComments(resolveToken),
@@ -313,6 +318,7 @@ export { listWorkflows, listWorkflowRuns, getWorkflowRun, listWorkflowJobs, getW
 export { listCheckRuns, getCombinedStatus, createCommitStatus } from './tools/checks'
 export { listCodeScanningAlerts, listDependabotAlerts, listSecretScanningAlerts } from './tools/security'
 export { listReleases, getLatestRelease, getRelease, createRelease, updateRelease, deleteRelease } from './tools/releases'
+export { listPullRequestArtifacts, getPullRequestArtifact, publishPullRequestArtifact, deletePullRequestArtifact } from './tools/pull-request-artifacts'
 export { getPullRequestContext, getIssueContext, getReleaseContext, getCiFailureContext } from './tools/bundles'
 export type { GithubRateLimit } from './core/rate-limit'
 export { githubToolsErrors } from './core/errors'

@@ -13,7 +13,7 @@ export const PRESET_TOOLS = {
    * **Code review** — review pull requests and submit feedback.
    *
    * Tools: `getPullRequest`, `listPullRequests`, `listPullRequestFiles`, `listPullRequestReviews`,
-   * `listPullRequestReviewThreads`, `getPullRequestContext`, `getCommit`, `getBlame`, `compareCommits`, `getRepository`,
+   * `listPullRequestReviewThreads`, `getPullRequestContext`, `listPullRequestArtifacts`, `getPullRequestArtifact`, `getCommit`, `getBlame`, `compareCommits`, `getRepository`,
    * `getFileContent`, `getRepositoryTree`, `searchCode`, `listCommits`, `listBranches`, `getBranchRules`, `getCollaboratorPermission`,
    * `listCheckRuns`, `getCombinedStatus`, `updatePullRequest`, `addPullRequestComment`, `updatePullRequestComment`,
    * `deletePullRequestComment`, `createPullRequestReview`, `replyToReviewComment`, `resolveReviewThread`, `requestReviewers`,
@@ -22,7 +22,8 @@ export const PRESET_TOOLS = {
    * Agent prompt: optimized for thorough PR review with inline feedback.
    */
   'code-review': [
-    'getPullRequest', 'listPullRequests', 'listPullRequestFiles', 'listPullRequestReviews', 'listPullRequestReviewThreads', 'getPullRequestContext', 'getCommit', 'getBlame', 'compareCommits',
+    'getPullRequest', 'listPullRequests', 'listPullRequestFiles', 'listPullRequestReviews', 'listPullRequestReviewThreads', 'getPullRequestContext',
+    'listPullRequestArtifacts', 'getPullRequestArtifact', 'getCommit', 'getBlame', 'compareCommits',
     ...CORE_READ_TOOLS, 'listBranches', 'getBranchRules', 'getCollaboratorPermission', 'listCheckRuns', 'getCombinedStatus',
     'updatePullRequest', 'addPullRequestComment', 'updatePullRequestComment', 'deletePullRequestComment', 'createPullRequestReview', 'replyToReviewComment', 'resolveReviewThread', 'requestReviewers',
     'createCommitStatus',
@@ -69,14 +70,15 @@ export const PRESET_TOOLS = {
   /**
    * **Repository explorer** — read-only access to browse codebases.
    *
-   * Tools: all read-only tools including repos, branches, PRs, issues, discussions, commits, blame, comparisons,
-   * search, gists, workflows, checks, and releases. No write operations.
+   * Tools: all read-only tools including repos, branches, PRs and their artifacts, issues, discussions, commits, blame,
+   * comparisons, search, gists, workflows, checks, and releases. No write operations.
    *
    * Agent prompt: optimized for answering questions about code structure and history.
    */
   'repo-explorer': [
     'getRepository', 'listBranches', 'getFileContent', 'getRepositoryTree',
     'listPullRequests', 'getPullRequest', 'listPullRequestFiles', 'listPullRequestReviews', 'listPullRequestReviewThreads', 'getPullRequestContext',
+    'listPullRequestArtifacts', 'getPullRequestArtifact',
     'listIssues', 'getIssue', 'getIssueContext', 'listIssueComments',
     'listDiscussions', 'getDiscussion',
     'listLabels',
@@ -157,15 +159,18 @@ export const PRESET_TOOLS = {
    * Tools: `getRepository`, `getFileContent`, `getRepositoryTree`, `searchCode`, `listCommits`, `listBranches`, `getBranchRules`,
    * `getCollaboratorPermission`, `createBranch`, `deleteBranch`, `createOrUpdateFile`, `editFiles`, `createPullRequest`,
    * `updatePullRequest`, `updatePullRequestBranch`, `listPullRequests`, `getPullRequest`, `listPullRequestFiles`,
-   * `listPullRequestReviewThreads`, `replyToReviewComment`, `resolveReviewThread`, `compareCommits`, `getCommit`.
+   * `listPullRequestReviewThreads`, `replyToReviewComment`, `resolveReviewThread`, `listPullRequestArtifacts`,
+   * `publishPullRequestArtifact`, `compareCommits`, `getCommit`.
    *
    * Respond to review feedback with `listPullRequestReviewThreads` → `replyToReviewComment` → `resolveReviewThread`.
+   * Attach verification evidence for the tested head commit with `publishPullRequestArtifact`.
    * Agent prompt: optimized for branching, editing files, and opening focused PRs.
    */
   'pr-author': [
     ...CORE_READ_TOOLS, 'listBranches', 'getBranchRules', 'getCollaboratorPermission', 'createBranch', 'deleteBranch', 'createOrUpdateFile', 'editFiles',
     'createPullRequest', 'updatePullRequest', 'updatePullRequestBranch', 'listPullRequests', 'getPullRequest', 'listPullRequestFiles',
     'listPullRequestReviewThreads', 'replyToReviewComment', 'resolveReviewThread',
+    'listPullRequestArtifacts', 'publishPullRequestArtifact',
     'compareCommits', 'getCommit',
   ],
   /**
@@ -178,6 +183,7 @@ export const PRESET_TOOLS = {
   'maintainer': [
     'getRepository', 'listBranches', 'getBranchRules', 'getCollaboratorPermission', 'getFileContent', 'getRepositoryTree', 'createBranch', 'deleteBranch', 'forkRepository', 'createRepository', 'createOrUpdateFile', 'editFiles',
     'listPullRequests', 'getPullRequest', 'listPullRequestFiles', 'listPullRequestReviews', 'listPullRequestReviewThreads', 'getPullRequestContext', 'createPullRequest', 'mergePullRequest', 'enablePullRequestAutoMerge', 'disablePullRequestAutoMerge', 'updatePullRequest', 'updatePullRequestBranch', 'addPullRequestComment', 'updatePullRequestComment', 'deletePullRequestComment', 'createPullRequestReview', 'replyToReviewComment', 'resolveReviewThread', 'requestReviewers',
+    'listPullRequestArtifacts', 'getPullRequestArtifact', 'publishPullRequestArtifact', 'deletePullRequestArtifact',
     'listIssues', 'getIssue', 'getIssueContext', 'listIssueComments', 'createIssue', 'addIssueComment', 'updateIssueComment', 'deleteIssueComment', 'closeIssue', 'updateIssue',
     'listLabels', 'addLabels', 'removeLabel', 'createLabel', 'updateLabel', 'deleteLabel', 'addAssignees', 'removeAssignees',
     'listMilestones', 'listSubIssues', 'addSubIssue',
